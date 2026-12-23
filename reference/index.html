@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'self' 'unsafe-inline';script-src 'self';img-src data:"
+    />
+    <title>弧线实验室 · 互余角双球实验</title>
+    <link href="field.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <div class="wide mast">
+        <div class="brand">
+          <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true">
+            <path
+              d="M3 28Q20 -16 37 28 M3 28Q20 9 37 28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.8"
+              stroke-linecap="round"
+            />
+            <circle cx="32" cy="9" r="4" fill="#f07037" /></svg
+          >弧线实验室
+        </div>
+        <span class="catalog">力学展厅　 /　 01</span>
+        <button id="read" class="text"><b>?</b>实验原理</button>
+      </div>
+    </header>
+    <main class="wide">
+      <section class="intro">
+        <div>
+          <h1>两个角度，一个落点？</h1>
+          <p>两颗球以相同的速度同时抛出。试着升高起点，再比较落点。</p>
+        </div>
+        <div class="examples" id="examples" role="group" aria-label="实验预设"></div>
+      </section>
+      <div class="columns">
+        <section class="sheet">
+          <div class="bar">
+            <div class="key a"><i>A</i><span id="labelA">30°</span></div>
+            <div class="key b"><i>B</i><span id="labelB">60°</span></div>
+            <span class="stage" id="stage">等待发球</span>
+          </div>
+          <div class="graphic" id="graphic" aria-label="双球运动轨迹，横纵坐标单位为米">
+            <svg
+              id="court"
+              role="img"
+              aria-label="轨迹与落点"
+              preserveAspectRatio="xMidYMid meet"
+            ></svg>
+          </div>
+          <div class="transport">
+            <button id="play" class="play">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L17 10 6 16.5Z" /></svg
+              ><span>抛出</span>
+            </button>
+            <button id="rewind" class="icon" aria-label="回到起点" title="回到起点">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 9A8 8 0 118 19 M4 3v6h6" />
+              </svg>
+            </button>
+            <label class="scrub"
+              ><input type="range" min="0" max="10000" id="clock" value="0" aria-label="共同时间轴"
+            /></label>
+            <div class="clock"><output id="time">0.00</output><span id="end"></span> s</div>
+            <select id="speedRate" aria-label="回放速度">
+              <option value="0.25">¼ 倍</option>
+              <option value="0.5">½ 倍</option>
+              <option value="1" selected>1 倍</option>
+              <option value="2">2 倍</option>
+            </select>
+          </div>
+          <div class="events" id="events">
+            <span>定位时刻</span><button data-evt="aPeak">A 到顶</button
+            ><button data-evt="bPeak">B 到顶</button><button data-evt="aEnd">A 落地</button
+            ><button data-evt="bEnd">B 落地</button>
+          </div>
+        </section>
+        <aside class="controls">
+          <div class="head">
+            <h2>发球条件</h2>
+            <button class="text" id="reset">恢复初始值</button>
+          </div>
+          <label for="angle">A 球仰角 <output id="angleRead"></output></label>
+          <input id="angle" type="range" aria-label="A 球仰角" />
+          <div class="under"><span>10°</span><span>45°</span></div>
+          <div class="compass">
+            <svg viewBox="0 0 74 46" aria-hidden="true">
+              <path
+                d="M5 40H72M5 40V2"
+                stroke="#abd2bf"
+                stroke-width="1.3"
+                fill="none"
+                stroke-dasharray="3 3"
+              />
+              <path d="M5 8A32 32 0 0137 40" stroke="#87bbac" fill="none" />
+              <path id="armA" stroke="#ff9567" stroke-width="3" stroke-linecap="round" />
+              <path id="armB" stroke="#91debc" stroke-width="3" stroke-linecap="round" />
+              <circle cx="5" cy="40" r="4" fill="#fff7e8" />
+            </svg>
+            <span>B 球仰角 <b id="comp"></b></span>
+          </div>
+          <label for="speed">共同初速 <output id="speedRead"></output></label>
+          <input id="speed" type="range" aria-label="共同初速" />
+          <div class="under"><span>6</span><span>24 m/s</span></div>
+          <label for="height">起点高度 <output id="heightRead"></output></label>
+          <input id="height" type="range" aria-label="起点高度" />
+          <div class="under"><span>0</span><span>6 m</span></div>
+          <div class="toggles">
+            <label><input type="checkbox" id="guide" checked />预测轨迹</label>
+            <label><input type="checkbox" id="arrows" />速度方向</label>
+          </div>
+        </aside>
+      </div>
+      <section class="results">
+        <div class="head">
+          <h2>实验读数</h2>
+          <div class="delta" id="delta"></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>小球</th>
+              <th>当前水平距离</th>
+              <th>当前高度</th>
+              <th>最高点</th>
+              <th>飞行时间</th>
+              <th>最终射程</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+      <div class="foot">
+        <span>理想抛体　·　重力加速度 9.80 m/s²　·　忽略空气阻力</span
+        ><span>位置以球心为准，落地后停止。</span>
+      </div>
+    </main>
+    <dialog id="method" aria-labelledby="methodTitle">
+      <div class="head">
+        <h2 id="methodTitle">为什么有时落在一起？</h2>
+        <button aria-label="关闭原理" id="close">×</button>
+      </div>
+      <p>
+        平地起抛且阻力忽略时，射程是 v² sin(2θ) / g。将 θ 换成 90° −
+        θ，射程不变。高角度的球在空中停留更久，水平方向也更慢。
+      </p>
+      <p>
+        把起点抬高，两球越过起点高度后还会继续下落。低角度的球水平速度更快，额外的前进距离也更长。若两球的角度都是 45°，初始条件完全一样，无论从多高抛出都走同一条轨迹。
+      </p>
+      <h3>怎样计算</h3>
+      <p class="math">
+        u = v cos θ，w = v sin θ<br />x = ut，y = h + wt − gt²/2<br />T = (w + √(w² + 2gh)) / g<br />H
+        = h + w²/(2g)，R = uT
+      </p>
+      <p>
+        横轴和纵轴采用相同的米制比例。轨迹虚线为预测，实线为已经走过的路程。两球共用一只钟，先落地的球在终点停住。箭头只表示瞬时速度的方向。
+      </p>
+      <p>读数用未舍入的值计算，最后显示两位小数。最高点从地面算起。球心重合时显示双色圆环。</p>
+    </dialog>
+    <script src="settings.js"></script>
+    <script src="motion.js"></script>
+    <script src="court.js"></script>
+  </body>
+</html>
